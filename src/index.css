@@ -1,0 +1,68 @@
+@import "tailwindcss";
+
+@theme {
+  --font-serif: "Playfair Display", "Cormorant Garamond", Georgia, serif;
+  --font-sans: "Montserrat", -apple-system, BlinkMacSystemFont, sans-serif;
+  --color-ivory: #FAF7F2;
+  --color-parchment: #F5F1E8;
+  --color-maroon: #4A0E14;
+  --color-gold: #C59B3E;
+  --color-ink: #231F20;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    background-color: #F5F1E8;
+    color: #231F20;
+  }
+}
+
+/* Editorial paper grain & 3D perspective helpers */
+.parchment-texture {
+  background-color: #F5F1E8;
+  background-image:
+    radial-gradient(rgba(74, 14, 20, 0.025) 1px, transparent 0),
+    radial-gradient(rgba(197, 155, 62, 0.03) 1px, transparent 0);
+  background-size: 32px 32px;
+  background-position: 0 0, 16px 16px;
+}
+
+.preserve-3d {
+  transform-style: preserve-3d;
+}
+
+.backface-hidden {
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+/* Hide scrollbars cleanly where custom arrow navigation is used */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+@keyframes ken-burns {
+  0% {
+    transform: scale(1);
+  }
+  100% {
+    transform: scale(1.08);
+  }
+}
+
+.animate-ken-burns {
+  animation: ken-burns 20s ease-in-out infinite alternate;
+  will-change: transform;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-ken-burns {
+    animation: none;
+    transform: scale(1);
+  }
+}
