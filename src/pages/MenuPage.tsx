@@ -108,6 +108,20 @@ export function MenuPage({ onAddToCart }: MenuPageProps) {
     !chefSignatureOnly &&
     heat === 'any';
 
+  // When a chip or filter changes, bring the start of the results into view
+  // (otherwise a shorter list leaves the visitor at the bottom of the page).
+  const isFirstFilterRender = useRef(true);
+  useEffect(() => {
+    if (isFirstFilterRender.current) {
+      isFirstFilterRender.current = false;
+      return;
+    }
+    const target = document.getElementById('menu-results');
+    if (!target) return;
+    const stickyBarBottom = 220;
+    if (target.getBoundingClientRect().top < stickyBarBottom) scrollTo('#menu-results');
+  }, [activeCategory, vegetarianOnly, nonVegOnly, chefSignatureOnly, heat, scrollTo]);
+
   const handleClearAllFilters = useCallback(() => {
     setSearchInput('');
     setDebouncedQuery('');
@@ -163,7 +177,7 @@ export function MenuPage({ onAddToCart }: MenuPageProps) {
       />
 
       {/* Live Result Count Bar */}
-      <div className="max-w-[1400px] mx-auto px-4 sm:px-8 pt-6 flex flex-wrap items-center justify-between gap-2">
+      <div id="menu-results" className="max-w-[1400px] mx-auto px-4 sm:px-8 pt-6 flex flex-wrap items-center justify-between gap-2">
         <p data-testid="menu-results-count" className="text-xs sm:text-sm text-[#4A0E14]/80">
           <span className="font-serif text-lg sm:text-xl font-semibold text-[#4A0E14] tabular-nums">
             {filteredItems.length}
