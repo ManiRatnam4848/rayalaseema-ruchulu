@@ -1,7 +1,7 @@
 import { AnimatePresence, motion } from 'motion/react';
 import { Plus, Search, X } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
-import { MENU_ITEMS } from '../data/menuData';
+import { useSiteData } from '../context/SiteDataContext';
 import type { DishVariant, MenuItem } from '../types/menu';
 import { filterMenuItems, formatUsd } from '../utils/menuLogic';
 import { DishImage } from './DishImage';
@@ -13,6 +13,7 @@ interface SearchModalProps {
 }
 
 export function SearchModal({ isOpen, onClose, onAddToCart }: SearchModalProps) {
+  const { menuItems: MENU_ITEMS } = useSiteData();
   const [query, setQuery] = useState('');
   const inputRef = useRef<HTMLInputElement | null>(null);
 

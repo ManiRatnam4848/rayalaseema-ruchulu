@@ -1,6 +1,6 @@
 import { motion, useReducedMotion } from 'motion/react';
 import { useId } from 'react';
-import { MENU_ITEMS } from '../data/menuData';
+import { useSiteData } from '../context/SiteDataContext';
 import type { MenuItem } from '../types/menu';
 import { DishImage } from './DishImage';
 import { SectionRevealHeading } from './SectionRevealHeading';
@@ -43,11 +43,12 @@ const HERITAGE_DISHES: readonly HeritageDishSpec[] = [
 ];
 
 export function HeritageLandSection({ onAddToCart }: HeritageLandSectionProps) {
+  const { menuItems } = useSiteData();
   const prefersReducedMotion = useReducedMotion();
   const patternId = `kolam-pattern-${useId().replace(/:/g, '')}`;
 
   const resolvedCards = HERITAGE_DISHES.map((spec) => {
-    const item = MENU_ITEMS.find((entry) => entry.id === spec.menuItemId) ?? MENU_ITEMS[0];
+    const item = menuItems.find((entry) => entry.id === spec.menuItemId) ?? menuItems[0];
     return { ...spec, item };
   });
 

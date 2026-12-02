@@ -30,6 +30,10 @@ export interface MenuItem {
   dietary?: 'Veg' | 'Non-Veg' | 'Seafood' | 'Egg';
   isVegetarian?: boolean;
   originNote?: string;
+  /** Shown in the Rayalaseema Specials wheel and category. */
+  isSpecial?: boolean;
+  /** false = "Sold out today": shown but cannot be added. */
+  isAvailable?: boolean;
 }
 
 export interface MenuFilterCriteria {

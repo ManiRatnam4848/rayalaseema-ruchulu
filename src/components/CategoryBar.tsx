@@ -1,6 +1,7 @@
 import { motion } from 'motion/react';
 import { useRef } from 'react';
-import { CATEGORIES, MENU_ITEMS, WHEEL_CARDS } from '../data/menuData';
+import { useSiteData } from '../context/SiteDataContext';
+import { itemsInCategory } from '../data/siteData';
 import type { CategoryId } from '../types/menu';
 
 interface CategoryBarProps {
@@ -38,6 +39,7 @@ function OrnateFeatheredArrow({ direction }: { direction: 'left' | 'right' }) {
 }
 
 export function CategoryBar({ activeCategory, onSelectCategory }: CategoryBarProps) {
+  const { categories: CATEGORIES, menuItems } = useSiteData();
   const scrollRef = useRef<HTMLDivElement | null>(null);
 
   const stepCategory = (direction: -1 | 1) => {
@@ -72,10 +74,7 @@ export function CategoryBar({ activeCategory, onSelectCategory }: CategoryBarPro
             >
               {CATEGORIES.map((category) => {
                 const isActive = activeCategory === category.id;
-                const count =
-                  category.id === 'rayalaseema-specials'
-                    ? WHEEL_CARDS.length
-                    : MENU_ITEMS.filter((item) => item.category === category.id).length;
+                const count = itemsInCategory(menuItems, category.id).length;
 
                 return (
                   <button

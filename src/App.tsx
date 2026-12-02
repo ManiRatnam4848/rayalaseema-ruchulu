@@ -1,4 +1,3 @@
-import { RESTAURANT_INFO } from './data/restaurantInfo';
 import Lenis from 'lenis';
 import 'lenis/dist/lenis.css';
 import { LayoutGroup } from 'motion/react';
@@ -9,7 +8,7 @@ import { IntroCurtain } from './components/IntroCurtain';
 import { Navbar } from './components/Navbar';
 import { OrderDrawer } from './components/OrderDrawer';
 import { LenisContext } from './context/LenisContext';
-import { MENU_ITEMS } from './data/menuData';
+import { useSiteData } from './context/SiteDataContext';
 import { HomePage } from './pages/HomePage';
 import { MenuPage } from './pages/MenuPage';
 import type { CartItem, CategoryId, DishVariant, MenuItem, WheelSpecialCard } from './types/menu';
@@ -45,6 +44,7 @@ function markIntroSeen(): void {
 export default function App() {
   const location = useLocation();
   const navigate = useNavigate();
+  const { menuItems, info } = useSiteData();
 
   const [cart, setCart] = useState<CartItem[]>([]);
   const [isCartOpen, setIsCartOpen] = useState(false);
@@ -193,12 +193,14 @@ export default function App() {
   );
 
   const handleAddToCart = useCallback((item: MenuItem, variant?: DishVariant) => {
+    if (item.isAvailable === false) return; // sold out today
     setCart((prev) => addItemToCart(prev, item, variant));
     setIsCartOpen(true);
   }, []);
 
   const handleAddWheelSpecial = useCallback((card: WheelSpecialCard) => {
-    const matched = MENU_ITEMS.find((m) => m.id === card.menuItemId);
+    const matched = menuItems.find((m) => m.id === card.menuItemId);
+    if (matched?.isAvailable === false) return; // sold out today
     const itemToAdd: MenuItem = matched ?? {
       id: card.menuItemId,
       name: card.name,
@@ -212,7 +214,7 @@ export default function App() {
     };
     setCart((prev) => addItemToCart(prev, itemToAdd));
     setIsCartOpen(true);
-  }, []);
+  }, [menuItems]);
 
   const handleUpdateQuantity = (cartKey: string, delta: number) => {
     setCart((prev) => updateCartQuantity(prev, cartKey, delta));
@@ -228,8 +230,8 @@ export default function App() {
 
   // "Order Online" opens the restaurant's real Square ordering page in a new tab.
   const handleOrderOnline = useCallback(() => {
-    window.open(RESTAURANT_INFO.orderOnlineUrl, '_blank', 'noopener,noreferrer');
-  }, []);
+    window.open(info.orderOnlineUrl, '_blank', 'noopener,noreferrer');
+  }, [info.orderOnlineUrl]);
 
   const handleOpenSearch = useCallback(() => {
     navigate('/menu', { state: { focusSearch: Date.now() } });

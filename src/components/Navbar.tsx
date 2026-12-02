@@ -3,7 +3,7 @@ import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useLenisScroll } from '../context/LenisContext';
-import { CATEGORIES } from '../data/menuData';
+import { useSiteData } from '../context/SiteDataContext';
 import { RoyalCrestPlaqueFace } from './RoyalCrestPlaqueFace';
 
 interface NavbarProps {
@@ -31,6 +31,7 @@ export function Navbar({
   entranceDelay = 0,
   forceSolid = false,
 }: NavbarProps) {
+  const { categories: CATEGORIES } = useSiteData();
   const location = useLocation();
   const navigate = useNavigate();
   const { lenis, scrollTo } = useLenisScroll();

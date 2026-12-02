@@ -1,5 +1,6 @@
+import { useSiteData } from '../context/SiteDataContext';
+import { buildHoursTable, upcomingClosures } from '../data/siteData';
 import { Clock, ExternalLink, Mail, MapPin, Phone } from 'lucide-react';
-import { RESTAURANT_INFO } from '../data/restaurantInfo';
 import { SectionRevealHeading } from './SectionRevealHeading';
 
 interface VisitUsSectionProps {
@@ -7,7 +8,10 @@ interface VisitUsSectionProps {
 }
 
 export function VisitUsSection({ onOrderOnline }: VisitUsSectionProps) {
-  const embedMapSrc = `https://www.google.com/maps?q=${encodeURIComponent(RESTAURANT_INFO.mapEmbedQuery)}&output=embed`;
+  const { info, weeklyHours, closures } = useSiteData();
+  const nextClosures = upcomingClosures(closures);
+  const hoursTable = buildHoursTable(weeklyHours);
+  const embedMapSrc = `https://www.google.com/maps?q=${encodeURIComponent(info.mapEmbedQuery)}&output=embed`;
 
   return (
     <section
@@ -50,10 +54,10 @@ export function VisitUsSection({ onOrderOnline }: VisitUsSectionProps) {
                     Address
                   </p>
                   <p className="mt-0.5 text-sm sm:text-base font-medium text-[#231F20]">
-                    {RESTAURANT_INFO.address}
+                    {info.address}
                   </p>
                   <a
-                    href={RESTAURANT_INFO.mapsUrl}
+                    href={info.mapsUrl}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="mt-0.5 inline-flex items-center gap-1 text-xs font-semibold text-[#4A0E14] hover:text-[#C59B3E] transition-colors"
@@ -74,10 +78,10 @@ export function VisitUsSection({ onOrderOnline }: VisitUsSectionProps) {
                     Phone
                   </p>
                   <a
-                    href={RESTAURANT_INFO.phoneHref}
+                    href={info.phoneHref}
                     className="mt-0.5 inline-block text-sm sm:text-base font-medium text-[#231F20] hover:text-[#4A0E14] tabular-nums transition-colors"
                   >
-                    {RESTAURANT_INFO.phone}
+                    {info.phone}
                   </a>
                 </div>
               </div>
@@ -92,10 +96,10 @@ export function VisitUsSection({ onOrderOnline }: VisitUsSectionProps) {
                     Email
                   </p>
                   <a
-                    href={RESTAURANT_INFO.emailHref}
+                    href={info.emailHref}
                     className="mt-0.5 inline-block text-sm sm:text-base font-medium text-[#231F20] hover:text-[#4A0E14] transition-colors"
                   >
-                    {RESTAURANT_INFO.email}
+                    {info.email}
                   </a>
                 </div>
               </div>
@@ -111,7 +115,7 @@ export function VisitUsSection({ onOrderOnline }: VisitUsSectionProps) {
                   </p>
                   <table className="w-full max-w-sm text-xs sm:text-sm text-[#231F20]/85">
                     <tbody>
-                      {RESTAURANT_INFO.hoursTable.map((row) => (
+                      {hoursTable.map((row) => (
                         <tr key={row.days} className="border-b border-[#C59B3E]/15 last:border-b-0">
                           <th
                             scope="row"
@@ -124,6 +128,23 @@ export function VisitUsSection({ onOrderOnline }: VisitUsSectionProps) {
                       ))}
                     </tbody>
                   </table>
+                  {nextClosures.length > 0 && (
+                    <ul className="mt-3 space-y-1 rounded-lg border border-[#4A0E14]/15 bg-[#4A0E14]/5 px-3 py-2 text-xs text-[#4A0E14]">
+                      {nextClosures.map((c) => (
+                        <li key={c.date}>
+                          <span className="font-semibold">
+                            Closed{' '}
+                            {new Date(`${c.date}T12:00:00`).toLocaleDateString('en-US', {
+                              weekday: 'short',
+                              month: 'short',
+                              day: 'numeric',
+                            })}
+                          </span>
+                          {c.note ? `: ${c.note}` : ''}
+                        </li>
+                      ))}
+                    </ul>
+                  )}
                 </div>
               </div>
             </div>
@@ -139,14 +160,14 @@ export function VisitUsSection({ onOrderOnline }: VisitUsSectionProps) {
               </button>
 
               <a
-                href={RESTAURANT_INFO.phoneHref}
+                href={info.phoneHref}
                 className="inline-flex items-center justify-center rounded-full border border-[#4A0E14]/35 hover:border-[#4A0E14] text-[#4A0E14] hover:bg-[#4A0E14] hover:text-[#FAF7F2] px-5 py-2.5 text-[11px] font-semibold tracking-[0.14em] uppercase transition-colors"
               >
                 Call Us
               </a>
 
               <a
-                href={RESTAURANT_INFO.mapsUrl}
+                href={info.mapsUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center justify-center rounded-full border border-[#4A0E14]/35 hover:border-[#4A0E14] text-[#4A0E14] hover:bg-[#4A0E14] hover:text-[#FAF7F2] px-5 py-2.5 text-[11px] font-semibold tracking-[0.14em] uppercase transition-colors"

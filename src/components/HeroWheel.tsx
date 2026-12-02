@@ -1,7 +1,7 @@
 import { ChevronLeft, ChevronRight, Flame, Plus } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { WHEEL_CARDS } from '../data/menuData';
+import { useSiteData } from '../context/SiteDataContext';
 import type { WheelSpecialCard } from '../types/menu';
 import { computeWheelCardTransform, formatUsd } from '../utils/menuLogic';
 import { DishImage } from './DishImage';
@@ -12,6 +12,8 @@ interface HeroWheelProps {
 }
 
 export function HeroWheel({ onAddSpecial }: HeroWheelProps) {
+  const { wheelCards: WHEEL_CARDS, menuItems } = useSiteData();
+  const soldOutIds = new Set(menuItems.filter((m) => m.isAvailable === false).map((m) => m.id));
   const totalCards = WHEEL_CARDS.length;
 
   const [dealProgress, setDealProgress] = useState<number>(() => {
@@ -268,6 +270,11 @@ export function HeroWheel({ onAddSpecial }: HeroWheelProps) {
                       <span className="bg-[#FAF7F2] text-[#4A0E14] px-2 py-0.5 rounded text-[10px] font-bold tracking-[0.08em] tabular-nums shadow-xs">
                         {formatUsd(card.price)}
                       </span>
+                      {soldOutIds.has(card.menuItemId) ? (
+                        <span className="rounded bg-[#231F20]/80 px-2 py-0.5 text-[9px] font-semibold uppercase tracking-[0.1em] text-[#FAF7F2]">
+                          Sold out today
+                        </span>
+                      ) : (
                       <button
                         type="button"
                         onClick={() => onAddSpecial(card)}
@@ -276,6 +283,7 @@ export function HeroWheel({ onAddSpecial }: HeroWheelProps) {
                       >
                         <Plus className="w-3.5 h-3.5" />
                       </button>
+                      )}
                     </div>
                   </div>
 

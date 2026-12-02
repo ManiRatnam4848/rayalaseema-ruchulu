@@ -1,5 +1,5 @@
+import { useSiteData } from '../context/SiteDataContext';
 import { CheckCircle2 } from 'lucide-react';
-import { RESTAURANT_INFO } from '../data/restaurantInfo';
 import { useState } from 'react';
 import type { CateringInquiryForm, CateringValidationResult } from '../types/menu';
 import { validateCateringInquiry } from '../utils/menuLogic';
@@ -15,6 +15,7 @@ const INITIAL_FORM: CateringInquiryForm = {
 };
 
 export function CateringSection() {
+  const { info } = useSiteData();
   const [form, setForm] = useState<CateringInquiryForm>(INITIAL_FORM);
   const [errors, setErrors] = useState<CateringValidationResult['errors']>({});
   const [submittedInquiry, setSubmittedInquiry] = useState<CateringInquiryForm | null>(null);
@@ -37,7 +38,7 @@ export function CateringSection() {
       `Menu preference: ${form.preference}`,
       `Notes: ${form.notes || '-'}`,
     ].join('\n');
-    window.location.href = `${RESTAURANT_INFO.emailHref}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    window.location.href = `${info.emailHref}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
     setSubmittedInquiry(form);
   };
 
@@ -98,8 +99,8 @@ export function CateringSection() {
 
           <div className="mt-8 pt-6 border-t border-[#FAF7F2]/15 text-xs text-[#FAF7F2]/75">
             Catering &amp; private dining:{' '}
-            <a href={RESTAURANT_INFO.phoneHref} className="text-[#FAF7F2] font-semibold hover:text-[#E3B65A]">
-              {RESTAURANT_INFO.phone}
+            <a href={info.phoneHref} className="text-[#FAF7F2] font-semibold hover:text-[#E3B65A]">
+              {info.phone}
             </a>{' '}
             ·
             Minimum 24 hours advance notice for custom banquet orders.
@@ -122,13 +123,13 @@ export function CateringSection() {
                 email app has opened with your catering request for{' '}
                 <span className="font-semibold">{submittedInquiry.guestCount} guests</span> on{' '}
                 <span className="font-semibold">{submittedInquiry.eventDate}</span>, addressed to{' '}
-                <span className="font-semibold">{RESTAURANT_INFO.email}</span>. Press{' '}
+                <span className="font-semibold">{info.email}</span>. Press{' '}
                 <span className="font-semibold">Send</span> so it reaches us.
               </p>
               <p className="mt-3 text-sm text-[#231F20]/80 leading-relaxed">
                 Email app didn't open? Call us at{' '}
-                <a href={RESTAURANT_INFO.phoneHref} className="font-semibold text-[#4A0E14] underline">
-                  {RESTAURANT_INFO.phone}
+                <a href={info.phoneHref} className="font-semibold text-[#4A0E14] underline">
+                  {info.phone}
                 </a>
                 .
               </p>

@@ -1,8 +1,9 @@
+import { useSiteData } from '../context/SiteDataContext';
+import { getTodayHoursLabel } from '../data/siteData';
 import { Clock, MapPin, Phone } from 'lucide-react';
 import { motion, useReducedMotion, useScroll, useTransform } from 'motion/react';
 import { useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { RESTAURANT_INFO, getTodayHoursLabel } from '../data/restaurantInfo';
 import { DishSteam } from './DishSteam';
 import { GoldFiligreeCorner } from './GoldFiligreeCorner';
 
@@ -20,6 +21,8 @@ export function LandingHero({
   entranceDelay = 0,
   onOrderOnline,
 }: LandingHeroProps) {
+  const siteData = useSiteData();
+  const { info } = siteData;
   const navigate = useNavigate();
   const prefersReducedMotion = useReducedMotion();
   const heroWrapperRef = useRef<HTMLDivElement | null>(null);
@@ -351,7 +354,7 @@ export function LandingHero({
           <div className="hidden md:flex items-center justify-center gap-2.5 lg:gap-4 text-[#FAF7F2]/85 text-[11px] lg:text-[12px] tracking-[0.04em] lg:tracking-[0.08em] whitespace-nowrap">
             <span className="inline-flex items-center gap-1.5">
               <Clock className="w-3.5 h-3.5 text-[#C59B3E] shrink-0" strokeWidth={1.8} />
-              <span>{RESTAURANT_INFO.hours}</span>
+              <span>{info.hours}</span>
             </span>
 
             <span aria-hidden="true" className="text-[#C59B3E]">
@@ -359,13 +362,13 @@ export function LandingHero({
             </span>
 
             <a
-              href={RESTAURANT_INFO.mapsUrl}
+              href={info.mapsUrl}
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center gap-1.5 hover:text-[#E3B65A] transition-colors"
             >
               <MapPin className="w-3.5 h-3.5 text-[#C59B3E] shrink-0" strokeWidth={1.8} />
-              <span>{RESTAURANT_INFO.address}</span>
+              <span>{info.address}</span>
             </a>
 
             <span aria-hidden="true" className="text-[#C59B3E]">
@@ -373,11 +376,11 @@ export function LandingHero({
             </span>
 
             <a
-              href={RESTAURANT_INFO.phoneHref}
+              href={info.phoneHref}
               className="inline-flex items-center gap-1.5 hover:text-[#E3B65A] transition-colors tabular-nums"
             >
               <Phone className="w-3.5 h-3.5 text-[#C59B3E] shrink-0" strokeWidth={1.8} />
-              <span>{RESTAURANT_INFO.phone}</span>
+              <span>{info.phone}</span>
             </a>
           </div>
 
@@ -385,7 +388,7 @@ export function LandingHero({
           <div className="flex md:hidden items-center justify-center gap-2 text-[#FAF7F2]/85 text-[11px] tracking-[0.03em] whitespace-nowrap">
             <span className="inline-flex items-center gap-1.5">
               <Clock className="w-3 h-3 text-[#C59B3E] shrink-0" strokeWidth={1.8} />
-              <span>{getTodayHoursLabel()}</span>
+              <span>{getTodayHoursLabel(siteData)}</span>
             </span>
 
             <span aria-hidden="true" className="text-[#C59B3E]">
@@ -393,11 +396,11 @@ export function LandingHero({
             </span>
 
             <a
-              href={RESTAURANT_INFO.phoneHref}
+              href={info.phoneHref}
               className="inline-flex items-center gap-1.5 hover:text-[#E3B65A] transition-colors tabular-nums"
             >
               <Phone className="w-3 h-3 text-[#C59B3E] shrink-0" strokeWidth={1.8} />
-              <span>{RESTAURANT_INFO.phone}</span>
+              <span>{info.phone}</span>
             </a>
           </div>
         </motion.div>

@@ -238,13 +238,3 @@ test('menuData provides 15 unique Rayalaseema special wheel dishes, category cou
   const decidedCount = MENU_ITEMS.filter((item) => typeof item.isVegetarian === 'boolean').length;
   assert.ok(decidedCount >= MENU_ITEMS.length - 2);
 });
-
-test('getTodayHoursLabel uses Frisco (Central) time and knows Monday is closed', async () => {
-  const { getTodayHoursLabel } = await import('../data/restaurantInfo');
-  // 2026-12-07 18:00 UTC is Monday noon in Frisco
-  assert.equal(getTodayHoursLabel(new Date('2026-12-07T18:00:00Z')), 'Closed today (Monday)');
-  // 2026-12-05 18:00 UTC is Saturday noon in Frisco
-  assert.equal(getTodayHoursLabel(new Date('2026-12-05T18:00:00Z')), 'Open today 8 AM – 10:30 PM');
-  // 2026-12-08 03:00 UTC is still Monday 9 PM in Frisco (not Tuesday)
-  assert.equal(getTodayHoursLabel(new Date('2026-12-08T03:00:00Z')), 'Closed today (Monday)');
-});

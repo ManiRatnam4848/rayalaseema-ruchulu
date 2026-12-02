@@ -1,6 +1,7 @@
 import { Sparkles } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import { CATEGORIES, MENU_ITEMS } from '../data/menuData';
+import { useSiteData } from '../context/SiteDataContext';
+import { itemsInCategory } from '../data/siteData';
 import type { CategoryId, DishVariant, MenuItem } from '../types/menu';
 import { MenuCard } from './MenuCard';
 import { SectionRevealHeading } from './SectionRevealHeading';
@@ -154,10 +155,12 @@ const CATEGORY_NOTES: Record<CategoryId, string> = {
 
 export function MenuSections({
   onAddToCart,
-  items = MENU_ITEMS,
+  items: itemsProp,
   activeCategory = 'all',
   showRayalaseemaSpecials = true,
 }: MenuSectionsProps) {
+  const { categories: CATEGORIES, menuItems } = useSiteData();
+  const items = itemsProp ?? menuItems;
   return (
     <div className="relative z-10 max-w-[1400px] mx-auto px-4 sm:px-8 py-10 sm:py-14 space-y-16 sm:space-y-20">
       {CATEGORIES.map((category) => {
@@ -168,7 +171,7 @@ export function MenuSections({
           return null;
         }
 
-        const categoryItems = items.filter((item) => item.category === category.id);
+        const categoryItems = itemsInCategory(items, category.id);
         if (categoryItems.length === 0) {
           return null;
         }

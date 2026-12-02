@@ -107,8 +107,11 @@ export function filterMenuItemsWithCriteria(
   criteria: MenuFilterCriteria
 ): MenuItem[] {
   return items.filter((item) => {
-    if (criteria.category !== 'all' && item.category !== criteria.category) {
-      return false;
+    if (criteria.category !== 'all') {
+      const inCategory =
+        item.category === criteria.category ||
+        (criteria.category === 'rayalaseema-specials' && item.isSpecial === true);
+      if (!inCategory) return false;
     }
 
     if (criteria.vegetarianOnly) {

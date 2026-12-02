@@ -8,8 +8,8 @@ import {
   IMG_CROP_SAFFRON_PULAV,
   IMG_CROP_SAMBAR_TIFFIN,
   IMG_RAGI_SANGATI,
-  MENU_ITEMS,
 } from '../data/menuData';
+import { useSiteData } from '../context/SiteDataContext';
 import type { CategoryId, MenuItem } from '../types/menu';
 import { formatUsd } from '../utils/menuLogic';
 import { DishImage } from './DishImage';
@@ -26,7 +26,8 @@ export function EditorialShowcase({
   onJumpToCategory,
   variant = 'overlay',
 }: EditorialShowcaseProps) {
-  const findItem = (id: string) => MENU_ITEMS.find((m) => m.id === id) || MENU_ITEMS[0];
+  const { menuItems } = useSiteData();
+  const findItem = (id: string) => menuItems.find((m) => m.id === id) || menuItems[0];
 
   const spotlightItem = findItem('spec-ragi-natukodi');
 

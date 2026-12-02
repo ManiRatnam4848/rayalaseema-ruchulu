@@ -1,4 +1,4 @@
-import { RESTAURANT_INFO } from '../data/restaurantInfo';
+import { useSiteData } from '../context/SiteDataContext';
 import { AnimatePresence, motion } from 'motion/react';
 import { CheckCircle2, Minus, Plus, ShoppingBag, Trash2, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
@@ -23,6 +23,7 @@ export function OrderDrawer({
   onRemoveItem,
   onClearCart,
 }: OrderDrawerProps) {
+  const { info } = useSiteData();
   const [customerName, setCustomerName] = useState('');
   const [customerPhone, setCustomerPhone] = useState('');
   const [pickupTime, setPickupTime] = useState('ASAP (25–35 mins)');
@@ -37,7 +38,7 @@ export function OrderDrawer({
   // There is no real checkout here: send people to the restaurant's real Square ordering page.
   const handleCheckout = (e: React.FormEvent) => {
     e.preventDefault();
-    window.open(RESTAURANT_INFO.orderOnlineUrl, '_blank', 'noopener,noreferrer');
+    window.open(info.orderOnlineUrl, '_blank', 'noopener,noreferrer');
   };
 
   const handleClose = () => {

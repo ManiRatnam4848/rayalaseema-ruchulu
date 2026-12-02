@@ -6,7 +6,8 @@ import { MenuHeaderBanner } from '../components/MenuHeaderBanner';
 import { MenuSearchResults } from '../components/MenuSearchResults';
 import { MenuSections } from '../components/MenuSections';
 import { useLenisScroll } from '../context/LenisContext';
-import { CATEGORIES, MENU_ITEMS } from '../data/menuData';
+import { useSiteData } from '../context/SiteDataContext';
+import { itemsInCategory } from '../data/siteData';
 import type { CategoryId, DishVariant, HeatFilter, MenuItem } from '../types/menu';
 import { filterMenuItemsWithCriteria, findRelatedDishes } from '../utils/menuLogic';
 
@@ -19,6 +20,7 @@ interface MenuLocationState {
 }
 
 export function MenuPage({ onAddToCart }: MenuPageProps) {
+  const { categories: CATEGORIES, menuItems: MENU_ITEMS } = useSiteData();
   const location = useLocation();
   const { scrollTo } = useLenisScroll();
   const searchInputRef = useRef<HTMLInputElement | null>(null);
@@ -64,7 +66,7 @@ export function MenuPage({ onAddToCart }: MenuPageProps) {
       setSearchInput('');
       setDebouncedQuery('');
     }
-  }, [location.hash]);
+  }, [CATEGORIES, location.hash]);
 
   const categoryChipOptions: CategoryChipOption[] = useMemo(() => {
     return [
@@ -72,10 +74,10 @@ export function MenuPage({ onAddToCart }: MenuPageProps) {
       ...CATEGORIES.map((cat) => ({
         id: cat.id,
         label: cat.shortLabel,
-        count: MENU_ITEMS.filter((item) => item.category === cat.id).length,
+        count: itemsInCategory(MENU_ITEMS, cat.id).length,
       })),
     ];
-  }, []);
+  }, [CATEGORIES, MENU_ITEMS]);
 
   const filteredItems = useMemo(
     () =>
@@ -87,7 +89,7 @@ export function MenuPage({ onAddToCart }: MenuPageProps) {
         chefSignatureOnly,
         heat,
       }),
-    [debouncedQuery, activeCategory, vegetarianOnly, nonVegOnly, chefSignatureOnly, heat]
+    [MENU_ITEMS, debouncedQuery, activeCategory, vegetarianOnly, nonVegOnly, chefSignatureOnly, heat]
   );
 
   const hasSearchQuery = debouncedQuery.trim().length > 0;
@@ -95,7 +97,7 @@ export function MenuPage({ onAddToCart }: MenuPageProps) {
   const relatedDishes = useMemo(() => {
     if (!hasSearchQuery || filteredItems.length === 0) return [];
     return findRelatedDishes(MENU_ITEMS, filteredItems, debouncedQuery, 6);
-  }, [hasSearchQuery, filteredItems, debouncedQuery]);
+  }, [MENU_ITEMS, hasSearchQuery, filteredItems, debouncedQuery]);
 
   const isUnfiltered =
     !hasSearchQuery &&

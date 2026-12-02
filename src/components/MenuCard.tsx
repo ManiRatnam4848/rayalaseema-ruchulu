@@ -102,6 +102,11 @@ export function MenuCard({ item, onAddToCart, highlightQuery = '' }: MenuCardPro
           {formatUsd(displayPrice)}
         </span>
 
+        {item.isAvailable === false ? (
+          <span className="inline-flex items-center rounded-full border border-[#4A0E14]/20 bg-[#4A0E14]/5 px-3.5 py-1.5 text-[10px] font-semibold uppercase tracking-[0.12em] text-[#4A0E14]/60">
+            Sold out today
+          </span>
+        ) : (
         <button
           type="button"
           onClick={handleAdd}
@@ -124,6 +129,7 @@ export function MenuCard({ item, onAddToCart, highlightQuery = '' }: MenuCardPro
             </>
           )}
         </button>
+        )}
       </div>
     </article>
   );

@@ -1,8 +1,9 @@
+import { useSiteData } from '../context/SiteDataContext';
+import { buildHoursTable } from '../data/siteData';
 import { Facebook, Instagram } from 'lucide-react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useLenisScroll } from '../context/LenisContext';
-import { CATEGORIES, LOGO_IMAGE_PATH } from '../data/menuData';
-import { RESTAURANT_INFO } from '../data/restaurantInfo';
+import { LOGO_IMAGE_PATH } from '../data/menuData';
 import type { CategoryId } from '../types/menu';
 
 interface FooterProps {
@@ -10,6 +11,8 @@ interface FooterProps {
 }
 
 export function Footer({ onSelectCategory }: FooterProps) {
+  const { info, weeklyHours, categories: CATEGORIES } = useSiteData();
+  const hoursTable = buildHoursTable(weeklyHours);
   const { scrollTo } = useLenisScroll();
   const location = useLocation();
   const navigate = useNavigate();
@@ -46,18 +49,18 @@ export function Footer({ onSelectCategory }: FooterProps) {
               Location &amp; Hours
             </h3>
             <p className="mt-3 text-xs sm:text-sm leading-relaxed text-[#FAF7F2]/80">
-              {RESTAURANT_INFO.address}
+              {info.address}
               <br />
               Phone:{' '}
               <a
-                href={RESTAURANT_INFO.phoneHref}
+                href={info.phoneHref}
                 className="text-[#FAF7F2] hover:text-[#C59B3E] transition-colors"
               >
-                {RESTAURANT_INFO.phone}
+                {info.phone}
               </a>
             </p>
             <div className="mt-4 space-y-1 text-xs text-[#FAF7F2]/80">
-              {RESTAURANT_INFO.hoursTable.map((row) => (
+              {hoursTable.map((row) => (
                 <p key={row.days}>
                   <span className="text-[#C59B3E] font-medium">{row.days}:</span> {row.hours}
                 </p>
@@ -65,16 +68,16 @@ export function Footer({ onSelectCategory }: FooterProps) {
               <p>
                 <span className="text-[#C59B3E] font-medium">Email:</span>{' '}
                 <a
-                  href={RESTAURANT_INFO.emailHref}
+                  href={info.emailHref}
                   className="hover:text-[#C59B3E] transition-colors"
                 >
-                  {RESTAURANT_INFO.email}
+                  {info.email}
                 </a>
               </p>
             </div>
             <div className="mt-4 flex items-center gap-2.5">
               <a
-                href={RESTAURANT_INFO.facebookUrl}
+                href={info.facebookUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="Rayalaseema Ruchulu on Facebook"
@@ -83,7 +86,7 @@ export function Footer({ onSelectCategory }: FooterProps) {
                 <Facebook className="w-4 h-4" strokeWidth={1.6} />
               </a>
               <a
-                href={RESTAURANT_INFO.instagramUrl}
+                href={info.instagramUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="Rayalaseema Ruchulu on Instagram"
@@ -132,14 +135,14 @@ export function Footer({ onSelectCategory }: FooterProps) {
             <div className="mt-4 space-y-1 text-xs text-[#FAF7F2]/85">
               <p>
                 Catering line:{' '}
-                <a href={RESTAURANT_INFO.phoneHref} className="hover:text-[#C59B3E] transition-colors">
-                  {RESTAURANT_INFO.phone}
+                <a href={info.phoneHref} className="hover:text-[#C59B3E] transition-colors">
+                  {info.phone}
                 </a>
               </p>
               <p>
                 Email:{' '}
-                <a href={RESTAURANT_INFO.emailHref} className="hover:text-[#C59B3E] transition-colors">
-                  {RESTAURANT_INFO.email}
+                <a href={info.emailHref} className="hover:text-[#C59B3E] transition-colors">
+                  {info.email}
                 </a>
               </p>
               <p className="pt-1">
