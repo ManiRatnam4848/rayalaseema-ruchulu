@@ -1,4 +1,5 @@
 import type { CategoryId, MenuItem, WheelSpecialCard } from '../types/menu';
+import { dishPhotoUrl } from './dishPhotos';
 
 // 6 Primary High-Res Studio Photographs
 export const IMG_RAGI_SANGATI = '/src/assets/images/ragi_sangati_natukodi_1796066798971.jpg';
@@ -1741,3 +1742,15 @@ export const MENU_ITEMS: MenuItem[] = [
     isVegetarian: false,
   },
 ];
+
+// Use each dish's own photo where one exists (public/dishes/<id>.webp).
+for (const item of MENU_ITEMS) {
+  item.image = dishPhotoUrl(item.id) ?? item.image;
+}
+for (const card of WHEEL_CARDS) {
+  const photo = dishPhotoUrl(card.menuItemId);
+  if (photo) {
+    card.image = photo;
+    card.imageFocus = undefined;
+  }
+}

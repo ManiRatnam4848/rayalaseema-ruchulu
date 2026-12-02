@@ -1,3 +1,4 @@
+import { dishPhotoUrl } from '../data/dishPhotos';
 import { IMG_GUTTI_VANKAYA } from '../data/menuData';
 import { DishImage } from './DishImage';
 import { SectionRevealHeading } from './SectionRevealHeading';
@@ -12,7 +13,7 @@ export function AboutSection() {
       <div className="max-w-[1400px] mx-auto px-4 sm:px-8 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-stretch">
         <div className="lg:col-span-5 rounded-xl overflow-hidden border border-[#4A0E14]/15 min-h-[300px]">
           <DishImage
-            src={IMG_GUTTI_VANKAYA}
+            src={dishPhotoUrl('spec-gutti-vankaya') ?? IMG_GUTTI_VANKAYA}
             alt="Stone-ground Rayalaseema spice craft and Gutti Vankaya Kura"
             className="w-full h-full lg:h-full"
           />

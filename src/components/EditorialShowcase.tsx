@@ -9,6 +9,7 @@ import {
   IMG_CROP_SAMBAR_TIFFIN,
   IMG_RAGI_SANGATI,
 } from '../data/menuData';
+import { dishPhotoUrl } from '../data/dishPhotos';
 import { useSiteData } from '../context/SiteDataContext';
 import type { CategoryId, MenuItem } from '../types/menu';
 import { formatUsd } from '../utils/menuLogic';
@@ -134,7 +135,7 @@ export function EditorialShowcase({
             <div>
               <div className="h-44 sm:h-48 w-full overflow-hidden">
                 <DishImage
-                  src={IMG_RAGI_SANGATI}
+                  src={dishPhotoUrl('spec-ragi-natukodi') ?? IMG_RAGI_SANGATI}
                   alt="Ragi Sangati with Natukodi"
                   className="w-full h-full"
                 />
@@ -289,7 +290,7 @@ export function EditorialShowcase({
             >
               {/* Left Thumbnail (cleanly framed, no independent zoom) */}
               <div className="relative w-full aspect-[16/10] overflow-hidden shrink-0 bg-[#1D080A]">
-                <DishImage src={card.image} alt={card.title} className="w-full h-full" />
+                <DishImage src={card.item.image} alt={card.title} className="w-full h-full" />
                 <span className="absolute left-3 top-3 rounded-full bg-[#FAF7F2]/95 px-2.5 py-1 text-[9px] font-bold tracking-[0.16em] uppercase text-[#4A0E14] shadow-sm">
                   {card.kicker}
                 </span>
