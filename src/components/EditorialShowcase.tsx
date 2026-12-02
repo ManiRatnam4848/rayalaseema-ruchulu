@@ -285,26 +285,23 @@ export function EditorialShowcase({
             <article
               key={card.title}
               data-testid="editorial-highlight-card"
-              className="group min-w-0 bg-[#FAF7F2] rounded-xl border border-[#4A0E14]/14 p-3.5 sm:p-4 flex gap-3.5 items-stretch transition-all duration-300 ease-out hover:-translate-y-2 hover:scale-[1.025] hover:shadow-[0_20px_40px_-15px_rgba(74,14,20,0.22)] hover:border-[#C59B3E]"
+              className="group min-w-0 bg-[#FAF7F2] rounded-xl border border-[#4A0E14]/14 overflow-hidden flex flex-col transition-all duration-300 ease-out hover:-translate-y-2 hover:scale-[1.025] hover:shadow-[0_20px_40px_-15px_rgba(74,14,20,0.22)] hover:border-[#C59B3E]"
             >
               {/* Left Thumbnail (cleanly framed, no independent zoom) */}
-              <div className="w-24 sm:w-28 rounded-lg overflow-hidden shrink-0 bg-[#1D080A]">
+              <div className="relative w-full aspect-[16/10] overflow-hidden shrink-0 bg-[#1D080A]">
                 <DishImage src={card.image} alt={card.title} className="w-full h-full" />
+                <span className="absolute left-3 top-3 rounded-full bg-[#FAF7F2]/95 px-2.5 py-1 text-[9px] font-bold tracking-[0.16em] uppercase text-[#4A0E14] shadow-sm">
+                  {card.kicker}
+                </span>
+                <span className="absolute right-3 top-3 rounded-full bg-[#4A0E14]/90 px-2.5 py-1 text-xs font-semibold text-[#FAF7F2] tabular-nums shadow-sm">
+                  {card.priceText}
+                </span>
               </div>
 
               {/* Right Content */}
-              <div className="flex-1 min-w-0 flex flex-col justify-between">
+              <div className="flex-1 min-w-0 flex flex-col justify-between p-4">
                 <div>
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="text-[9px] font-semibold tracking-[0.16em] uppercase text-[#C59B3E] truncate">
-                      {card.kicker}
-                    </span>
-                    <span className="text-xs sm:text-sm font-semibold text-[#4A0E14] tabular-nums shrink-0">
-                      {card.priceText}
-                    </span>
-                  </div>
-
-                  <h3 className="mt-1 font-serif text-[16.5px] font-semibold text-[#4A0E14] leading-snug">
+                  <h3 className="font-serif text-lg font-semibold text-[#4A0E14] leading-snug">
                     {card.title}
                   </h3>
 
@@ -312,7 +309,7 @@ export function EditorialShowcase({
                     {card.variantNote}
                   </p>
 
-                  <p className="mt-1.5 text-[11.5px] leading-relaxed text-[#231F20]/80 line-clamp-3">
+                  <p className="mt-1.5 text-[12.5px] leading-relaxed text-[#231F20]/80 line-clamp-2">
                     {card.description}
                   </p>
                 </div>
