@@ -35,6 +35,7 @@ export const DISH_PHOTO_IDS: ReadonlySet<string> = new Set([
   'bir-chicken-65-tikka-mughlai',
   'bir-chicken-dum',
   'bir-egg',
+  'bir-fry-piece',
   'bir-gongura-chicken-dum',
   'bir-gongura-veg-dum',
   'bir-gutti-vankaya',
