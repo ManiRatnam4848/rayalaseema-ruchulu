@@ -63,7 +63,7 @@ export function MenuHeaderBanner() {
 
           <p className="mt-4 text-sm sm:text-base leading-relaxed text-[#FAF7F2]/85 max-w-2xl">
             Rayalaseema specials, Andhra classics, tandoor, biryanis and Indo-Chinese. Search,
-            filter by diet and heat, and add any dish to your order.
+            filter Veg or Non-Veg, and add any dish to your order.
           </p>
         </motion.div>
       </div>

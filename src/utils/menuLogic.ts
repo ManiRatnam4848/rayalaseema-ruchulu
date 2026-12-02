@@ -102,6 +102,20 @@ export function filterMenuItems(
   });
 }
 
+/**
+ * Veg / Non-Veg check. Dishes offered both ways (e.g. "Veg / Non-Veg" kids biryani,
+ * Paneer / Chicken pulav) count for both.
+ */
+export function matchesDiet(item: MenuItem, diet: 'veg' | 'nonveg'): boolean {
+  if (item.isVegetarian !== undefined) return diet === 'veg' ? item.isVegetarian : !item.isVegetarian;
+  const labels = (item.variants ?? []).map((v) => v.label.toLowerCase());
+  const words = (l: string) => l.split(/[^a-z]+/);
+  const isNonVegLabel = (l: string) =>
+    /non[- ]?veg/.test(l) || ['chicken', 'mutton', 'goat', 'egg', 'fish', 'shrimp'].some((w) => words(l).includes(w));
+  const isVegLabel = (l: string) => !/non[- ]?veg/.test(l) && ['veg', 'paneer'].some((w) => words(l).includes(w));
+  return labels.some(diet === 'veg' ? isVegLabel : isNonVegLabel);
+}
+
 export function filterMenuItemsWithCriteria(
   items: MenuItem[],
   criteria: MenuFilterCriteria
@@ -114,35 +128,8 @@ export function filterMenuItemsWithCriteria(
       if (!inCategory) return false;
     }
 
-    if (criteria.vegetarianOnly) {
-      const hasVegVariant =
-        item.isVegetarian === undefined &&
-        Boolean(item.variants?.some((v) => /\b(veg|paneer)\b/i.test(v.label)));
-      if (item.isVegetarian !== true && !hasVegVariant) {
-        return false;
-      }
-    }
-
-    if (criteria.nonVegOnly) {
-      const hasNonVegVariant =
-        item.isVegetarian === undefined &&
-        Boolean(item.variants?.some((v) => /\b(chicken|mutton|goat|non-veg)\b/i.test(v.label)));
-      if (item.isVegetarian !== false && !hasNonVegVariant) {
-        return false;
-      }
-    }
-
-    if (criteria.chefSignatureOnly) {
-      const isSignature = item.spiceLevel === 'Chef Signature' || Boolean(item.originNote);
-      if (!isSignature) {
-        return false;
-      }
-    }
-
-    if (criteria.heat !== 'any') {
-      if (criteria.heat === 'mild' && item.spiceLevel !== 'Mild') return false;
-      if (criteria.heat === 'medium' && item.spiceLevel !== 'Medium') return false;
-      if (criteria.heat === 'spicy' && item.spiceLevel !== 'Rayalaseema Fiery') return false;
+    if (criteria.diet !== 'all' && !matchesDiet(item, criteria.diet)) {
+      return false;
     }
 
     return matchesMenuSearchQuery(item, criteria.query);

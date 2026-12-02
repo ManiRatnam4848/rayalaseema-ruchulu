@@ -37,7 +37,7 @@ export function MenuCard({ item, onAddToCart, highlightQuery = '' }: MenuCardPro
 
         <div className="flex items-center justify-between gap-2 text-[10px] font-semibold tracking-[0.16em] uppercase text-[#C59B3E]">
           <span className="truncate">{item.subcategory}</span>
-          {item.dietary && (
+          {item.dietary && item.dietary.toLowerCase() !== item.subcategory.toLowerCase() && (
             <span className="text-[#4A0E14]/65 shrink-0">{item.dietary}</span>
           )}
         </div>

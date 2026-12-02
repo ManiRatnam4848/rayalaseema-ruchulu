@@ -14,7 +14,8 @@ export interface DishVariant {
   price: number;
 }
 
-export type HeatFilter = 'any' | 'mild' | 'medium' | 'spicy';
+/** Menu page diet choice. */
+export type DietFilter = 'all' | 'veg' | 'nonveg';
 
 export interface MenuItem {
   id: string;
@@ -39,10 +40,7 @@ export interface MenuItem {
 export interface MenuFilterCriteria {
   query: string;
   category: CategoryId | 'all';
-  vegetarianOnly: boolean;
-  nonVegOnly: boolean;
-  chefSignatureOnly: boolean;
-  heat: HeatFilter;
+  diet: DietFilter;
 }
 
 export interface WheelSpecialCard {

@@ -89,14 +89,11 @@ test('filterMenuItems filters by search query and category', () => {
   assert.equal(filterMenuItems(sampleMenu, 'nonexistent').length, 0);
 });
 
-test('filterMenuItemsWithCriteria combines search, diet, heat, and category filters', () => {
+test('filterMenuItemsWithCriteria combines search, diet and category filters', () => {
   const gongMatches = filterMenuItemsWithCriteria(MENU_ITEMS, {
     query: 'gong',
     category: 'all',
-    vegetarianOnly: false,
-    nonVegOnly: false,
-    chefSignatureOnly: false,
-    heat: 'any',
+    diet: 'all',
   });
   assert.ok(gongMatches.length >= 4);
   assert.ok(gongMatches.every((item) => /gong/i.test(`${item.name} ${item.description}`)));
@@ -104,24 +101,18 @@ test('filterMenuItemsWithCriteria combines search, diet, heat, and category filt
   const vegGong = filterMenuItemsWithCriteria(MENU_ITEMS, {
     query: 'gong',
     category: 'all',
-    vegetarianOnly: true,
-    nonVegOnly: false,
-    chefSignatureOnly: false,
-    heat: 'any',
+    diet: 'veg',
   });
   assert.ok(vegGong.length >= 1);
   assert.ok(vegGong.every((item) => item.isVegetarian === true));
 
-  const spicySpecials = filterMenuItemsWithCriteria(MENU_ITEMS, {
+  const nonVegBreakfast = filterMenuItemsWithCriteria(MENU_ITEMS, {
     query: '',
-    category: 'rayalaseema-specials',
-    vegetarianOnly: false,
-    nonVegOnly: true,
-    chefSignatureOnly: false,
-    heat: 'spicy',
+    category: 'breakfast',
+    diet: 'nonveg',
   });
-  assert.ok(spicySpecials.length >= 4);
-  assert.ok(spicySpecials.every((item) => item.spiceLevel === 'Rayalaseema Fiery'));
+  assert.ok(nonVegBreakfast.length >= 4);
+  assert.ok(nonVegBreakfast.every((item) => item.isVegetarian === false));
 });
 
 test('findRelatedDishes returns up to 6 non-matching related dishes ranked by similarity', () => {
@@ -129,10 +120,7 @@ test('findRelatedDishes returns up to 6 non-matching related dishes ranked by si
   const matches = filterMenuItemsWithCriteria(MENU_ITEMS, {
     query,
     category: 'all',
-    vegetarianOnly: false,
-    nonVegOnly: false,
-    chefSignatureOnly: false,
-    heat: 'any',
+    diet: 'all',
   });
   const related = findRelatedDishes(MENU_ITEMS, matches, query, 6);
 
@@ -237,4 +225,17 @@ test('menuData provides 15 unique Rayalaseema special wheel dishes, category cou
   // Every decided dish has boolean isVegetarian
   const decidedCount = MENU_ITEMS.filter((item) => typeof item.isVegetarian === 'boolean').length;
   assert.ok(decidedCount >= MENU_ITEMS.length - 2);
+});
+
+test('Veg / Non-Veg split covers every dish; dishes offered both ways count for both', () => {
+  const all = (diet: 'all' | 'veg' | 'nonveg') =>
+    filterMenuItemsWithCriteria(MENU_ITEMS, { query: '', category: 'all', diet }).map((i) => i.id);
+  const veg = new Set(all('veg'));
+  const nonVeg = new Set(all('nonveg'));
+  for (const id of all('all')) assert.ok(veg.has(id) || nonVeg.has(id), `${id} is in neither Veg nor Non-Veg`);
+  const both = [...veg].filter((id) => nonVeg.has(id));
+  assert.ok(both.includes('kids-biryani'), 'Kids Biryani (Veg / Non-Veg) should be in both');
+  assert.ok(both.includes('bir-pachi-mirchi-pulav'), 'Pachi Mirchi Pulav (Paneer / Chicken) should be in both');
+  assert.ok(!nonVeg.has('ent-dal-tadka'));
+  assert.ok(!veg.has('ent-butter-chicken'));
 });

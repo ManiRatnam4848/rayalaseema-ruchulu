@@ -86,7 +86,7 @@ test('the built-in data has the full menu and 15 specials', () => {
 test('the Rayalaseema Specials category shows all 15 specials, wherever they are filed', () => {
   assert.equal(itemsInCategory(builtIn.menuItems, 'rayalaseema-specials').length, 15);
   const filtered = filterMenuItemsWithCriteria(builtIn.menuItems, {
-    query: '', category: 'rayalaseema-specials', vegetarianOnly: false, nonVegOnly: false, chefSignatureOnly: false, heat: 'any',
+    query: '', category: 'rayalaseema-specials', diet: 'all',
   });
   assert.equal(filtered.length, 15);
   // specials filed under Biryanis still show under Biryanis too

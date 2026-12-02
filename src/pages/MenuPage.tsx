@@ -7,8 +7,7 @@ import { MenuSearchResults } from '../components/MenuSearchResults';
 import { MenuSections } from '../components/MenuSections';
 import { useLenisScroll } from '../context/LenisContext';
 import { useSiteData } from '../context/SiteDataContext';
-import { itemsInCategory } from '../data/siteData';
-import type { CategoryId, DishVariant, HeatFilter, MenuItem } from '../types/menu';
+import type { CategoryId, DishVariant, DietFilter, MenuItem } from '../types/menu';
 import { filterMenuItemsWithCriteria, findRelatedDishes } from '../utils/menuLogic';
 
 interface MenuPageProps {
@@ -28,10 +27,7 @@ export function MenuPage({ onAddToCart }: MenuPageProps) {
   const [searchInput, setSearchInput] = useState('');
   const [debouncedQuery, setDebouncedQuery] = useState('');
   const [activeCategory, setActiveCategory] = useState<CategoryId | 'all'>('all');
-  const [vegetarianOnly, setVegetarianOnly] = useState(false);
-  const [nonVegOnly, setNonVegOnly] = useState(false);
-  const [chefSignatureOnly, setChefSignatureOnly] = useState(false);
-  const [heat, setHeat] = useState<HeatFilter>('any');
+  const [diet, setDiet] = useState<DietFilter>('all');
 
   // Debounce live search by 150ms
   useEffect(() => {
@@ -68,28 +64,29 @@ export function MenuPage({ onAddToCart }: MenuPageProps) {
     }
   }, [CATEGORIES, location.hash]);
 
+  // Chip counts follow the search box and the diet choice, so a chip never
+  // promises dishes that the current filters would hide.
+  const countFor = useCallback(
+    (category: CategoryId | 'all') =>
+      filterMenuItemsWithCriteria(MENU_ITEMS, { query: debouncedQuery, category, diet }).length,
+    [MENU_ITEMS, debouncedQuery, diet]
+  );
+
   const categoryChipOptions: CategoryChipOption[] = useMemo(() => {
     return [
-      { id: 'all', label: 'All', count: MENU_ITEMS.length },
-      ...CATEGORIES.map((cat) => ({
-        id: cat.id,
-        label: cat.shortLabel,
-        count: itemsInCategory(MENU_ITEMS, cat.id).length,
-      })),
+      { id: 'all', label: 'All', count: countFor('all') },
+      ...CATEGORIES.map((cat) => ({ id: cat.id, label: cat.shortLabel, count: countFor(cat.id) })),
     ];
-  }, [CATEGORIES, MENU_ITEMS]);
+  }, [CATEGORIES, countFor]);
 
   const filteredItems = useMemo(
     () =>
       filterMenuItemsWithCriteria(MENU_ITEMS, {
         query: debouncedQuery,
         category: activeCategory,
-        vegetarianOnly,
-        nonVegOnly,
-        chefSignatureOnly,
-        heat,
+        diet,
       }),
-    [MENU_ITEMS, debouncedQuery, activeCategory, vegetarianOnly, nonVegOnly, chefSignatureOnly, heat]
+    [MENU_ITEMS, debouncedQuery, activeCategory, diet]
   );
 
   const hasSearchQuery = debouncedQuery.trim().length > 0;
@@ -103,10 +100,7 @@ export function MenuPage({ onAddToCart }: MenuPageProps) {
     !hasSearchQuery &&
     searchInput.trim() === '' &&
     activeCategory === 'all' &&
-    !vegetarianOnly &&
-    !nonVegOnly &&
-    !chefSignatureOnly &&
-    heat === 'any';
+    diet === 'all';
 
   // When a chip or filter changes, bring the start of the results into view
   // (otherwise a shorter list leaves the visitor at the bottom of the page).
@@ -120,16 +114,13 @@ export function MenuPage({ onAddToCart }: MenuPageProps) {
     if (!target) return;
     const stickyBarBottom = 220;
     if (target.getBoundingClientRect().top < stickyBarBottom) scrollTo('#menu-results');
-  }, [activeCategory, vegetarianOnly, nonVegOnly, chefSignatureOnly, heat, scrollTo]);
+  }, [activeCategory, diet, scrollTo]);
 
   const handleClearAllFilters = useCallback(() => {
     setSearchInput('');
     setDebouncedQuery('');
     setActiveCategory('all');
-    setVegetarianOnly(false);
-    setNonVegOnly(false);
-    setChefSignatureOnly(false);
-    setHeat('any');
+    setDiet('all');
   }, []);
 
   const handleJumpToCategory = useCallback(
@@ -150,26 +141,8 @@ export function MenuPage({ onAddToCart }: MenuPageProps) {
           setSearchInput('');
           setDebouncedQuery('');
         }}
-        vegetarianOnly={vegetarianOnly}
-        onToggleVegetarian={() => {
-          setVegetarianOnly((prev) => {
-            const next = !prev;
-            if (next) setNonVegOnly(false);
-            return next;
-          });
-        }}
-        nonVegOnly={nonVegOnly}
-        onToggleNonVeg={() => {
-          setNonVegOnly((prev) => {
-            const next = !prev;
-            if (next) setVegetarianOnly(false);
-            return next;
-          });
-        }}
-        chefSignatureOnly={chefSignatureOnly}
-        onToggleChefSignature={() => setChefSignatureOnly((prev) => !prev)}
-        heat={heat}
-        onHeatChange={setHeat}
+        diet={diet}
+        onDietChange={setDiet}
         activeCategory={activeCategory}
         onSelectCategory={setActiveCategory}
         categories={categoryChipOptions}
@@ -218,7 +191,7 @@ export function MenuPage({ onAddToCart }: MenuPageProps) {
             No dishes match. Try fewer filters.
           </p>
           <p className="mt-2 text-xs sm:text-sm text-[#231F20]/70">
-            Adjust your search term, dietary selection, heat preference, or category chip.
+            Try a different search word, or switch Veg / Non-Veg back to All.
           </p>
           <button
             type="button"
