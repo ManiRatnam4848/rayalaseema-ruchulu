@@ -3,6 +3,7 @@ import { CheckCircle2 } from 'lucide-react';
 import { useState } from 'react';
 import type { CateringInquiryForm, CateringValidationResult } from '../types/menu';
 import { validateCateringInquiry } from '../utils/menuLogic';
+import { isSupabaseConfigured, supabase } from '../lib/supabase';
 import { SectionRevealHeading } from './SectionRevealHeading';
 
 const INITIAL_FORM: CateringInquiryForm = {
@@ -19,16 +20,14 @@ export function CateringSection() {
   const [form, setForm] = useState<CateringInquiryForm>(INITIAL_FORM);
   const [errors, setErrors] = useState<CateringValidationResult['errors']>({});
   const [submittedInquiry, setSubmittedInquiry] = useState<CateringInquiryForm | null>(null);
+  // 'saved' = stored in our database and emailed to the restaurant; 'email' = visitor's email app opened
+  const [submitMode, setSubmitMode] = useState<'saved' | 'email'>('saved');
+  const [isSending, setIsSending] = useState(false);
+  const [formError, setFormError] = useState('');
+  const [honeypot, setHoneypot] = useState('');
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    const result = validateCateringInquiry(form);
-    if (!result.valid) {
-      setErrors(result.errors);
-      return;
-    }
-    setErrors({});
-    // No server here: open the visitor's email app with the inquiry addressed to the restaurant.
+  /** Fallback when the database is not available: open the visitor's email app. */
+  const openEmailDraft = () => {
     const subject = `Catering inquiry: ${form.guestCount} guests on ${form.eventDate}`;
     const body = [
       `Name: ${form.name}`,
@@ -39,7 +38,52 @@ export function CateringSection() {
       `Notes: ${form.notes || '-'}`,
     ].join('\n');
     window.location.href = `${info.emailHref}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    setSubmitMode('email');
     setSubmittedInquiry(form);
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (isSending) return;
+    const result = validateCateringInquiry(form);
+    if (!result.valid) {
+      setErrors(result.errors);
+      return;
+    }
+    setErrors({});
+    setFormError('');
+
+    if (!supabase) {
+      openEmailDraft();
+      return;
+    }
+
+    setIsSending(true);
+    try {
+      const { data, error } = await supabase.functions.invoke('submit-catering', {
+        body: { ...form, website: honeypot },
+      });
+      if (!error && data?.ok) {
+        setSubmitMode('saved');
+        setSubmittedInquiry(form);
+        return;
+      }
+      // The server checked the form and found a problem: show it next to the fields.
+      const response = (error as { context?: Response } | null)?.context;
+      const payload: unknown = response ? await response.json().catch(() => null) : data;
+      const serverErrors = (payload as { errors?: Record<string, string> } | null)?.errors;
+      if (response && (response.status === 422 || response.status === 429) && serverErrors) {
+        const { form: general, ...fieldErrors } = serverErrors;
+        setErrors(fieldErrors as CateringValidationResult['errors']);
+        setFormError(general ?? '');
+        return;
+      }
+      openEmailDraft();
+    } catch {
+      openEmailDraft();
+    } finally {
+      setIsSending(false);
+    }
   };
 
   return (
@@ -115,6 +159,28 @@ export function CateringSection() {
               className="py-8 text-center max-w-md mx-auto"
             >
               <CheckCircle2 className="w-12 h-12 text-[#4A0E14] mx-auto" strokeWidth={1.5} />
+              {submitMode === 'saved' ? (
+                <>
+                  <h3 className="mt-4 font-serif text-2xl font-semibold text-[#4A0E14]">
+                    Request received
+                  </h3>
+                  <p className="mt-2 text-sm text-[#231F20]/80 leading-relaxed">
+                    Thank you, <span className="font-semibold">{submittedInquiry.name}</span>. We have
+                    your catering request for{' '}
+                    <span className="font-semibold">{submittedInquiry.guestCount} guests</span> on{' '}
+                    <span className="font-semibold">{submittedInquiry.eventDate}</span> and will
+                    contact you at <span className="font-semibold">{submittedInquiry.contact}</span>.
+                  </p>
+                  <p className="mt-3 text-sm text-[#231F20]/80 leading-relaxed">
+                    Need it sooner? Call us at{' '}
+                    <a href={info.phoneHref} className="font-semibold text-[#4A0E14] underline">
+                      {info.phone}
+                    </a>
+                    .
+                  </p>
+                </>
+              ) : (
+              <>
               <h3 className="mt-4 font-serif text-2xl font-semibold text-[#4A0E14]">
                 Almost done: press Send
               </h3>
@@ -133,6 +199,8 @@ export function CateringSection() {
                 </a>
                 .
               </p>
+              </>
+              )}
               <button
                 type="button"
                 onClick={() => {
@@ -145,7 +213,7 @@ export function CateringSection() {
               </button>
             </div>
           ) : (
-            <form onSubmit={handleSubmit} noValidate className="space-y-5">
+            <form onSubmit={handleSubmit} noValidate className="relative space-y-5">
               <div>
                 <p className="text-[11px] font-semibold tracking-[0.2em] uppercase text-[#C59B3E]">
                   Request a Custom Quote
@@ -280,11 +348,35 @@ export function CateringSection() {
                 />
               </div>
 
+              {/* Hidden from people; bots fill it in and get ignored */}
+              <div aria-hidden="true" className="absolute -left-[9999px] h-0 w-0 overflow-hidden">
+                <label htmlFor="catering-website">Website</label>
+                <input
+                  id="catering-website"
+                  type="text"
+                  tabIndex={-1}
+                  autoComplete="off"
+                  value={honeypot}
+                  onChange={(e) => setHoneypot(e.target.value)}
+                />
+              </div>
+
+              {formError && (
+                <p role="alert" className="text-sm text-[#991b1b]">
+                  {formError}
+                </p>
+              )}
+
               <button
                 type="submit"
-                className="rounded-full bg-[#4A0E14] hover:bg-[#3A0A0F] border border-[#C59B3E]/50 text-[#FAF7F2] px-7 py-3 text-xs font-semibold tracking-[0.16em] uppercase transition-colors"
+                disabled={isSending}
+                className="rounded-full bg-[#4A0E14] hover:bg-[#3A0A0F] disabled:opacity-60 disabled:cursor-wait border border-[#C59B3E]/50 text-[#FAF7F2] px-7 py-3 text-xs font-semibold tracking-[0.16em] uppercase transition-colors"
               >
-                Send Catering Inquiry by Email
+                {isSending
+                  ? 'Sending…'
+                  : isSupabaseConfigured
+                    ? 'Send Catering Inquiry'
+                    : 'Send Catering Inquiry by Email'}
               </button>
             </form>
           )}
